@@ -178,6 +178,59 @@ const GameController = function () {
   return { playRound };
 };
 
-const game = GameController();
-const first = game.playRound(1);
-let action = first.playerAction;
+// const game = GameController();
+// const first = game.playRound(1);
+// let action = first.playerAction;
+
+const dom = function () {
+  const boardContainer = document.querySelector(".board-container");
+  const gameBtn = document.querySelector(".game");
+  const roundBtn = document.querySelector(".round");
+
+  
+  
+  const gameBtnHandler = function (e) {
+    const gameBtn = e.target;
+    let start = "Game Start";
+    let end = "End Game"
+    gameBtn.innerHTML = gameBtn.innerHTML === start ? end : start;
+    // GameController();
+  }
+
+  const roundBtnHandler = function(e) {
+    const roundbtn = e.target;
+    const play = "Play Round";
+    const reset = "Reset";
+    roundBtn.innerHTML = roundBtn.innerHTML === play ? reset : play;
+  }
+
+  const boardContainerHandler = function (e) {
+    let data = e.target.dataset.loc.split(",").map(Number);
+    
+    if (data != undefined) {
+      console.log(data);
+      console.log(typeof data[0]);
+    }
+  };
+  
+
+  boardContainer.addEventListener("click", boardContainerHandler);
+  gameBtn.addEventListener("click", gameBtnHandler);
+  roundBtn.addEventListener("click", roundBtnHandler);
+
+
+  const updateBoardDisplay = function (e) {
+
+  }
+
+  const updateGameStats = function(e) {
+
+  }
+
+  const updateGameState = function() {
+
+  }
+};
+
+
+dom();

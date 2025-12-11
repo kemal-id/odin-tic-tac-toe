@@ -77,5 +77,10 @@ ul li {
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 8em;
+  font-size: 7em;
+}
+
+.cell:hover,
+.cell:focus {
+  background-color: rgb(159, 164, 169);
 }
