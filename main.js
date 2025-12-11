@@ -1,0 +1,174 @@
+const Player = function (mark) {
+  const playerMark = mark;
+  const name = "player " + mark;
+  let winCount = 0;
+  let loseCount = 0;
+
+  const win = () => winCount++;
+  const lose = () => loseCount++;
+  const getScore = () => `Win: ${winCount}, Lose: ${loseCount}`;
+  const getName = () => name;
+  const getMark = () => playerMark;
+
+  return { win, lose, getScore, getName, getMark };
+};
+
+const GameBoard = function () {
+  const boardMap = [];
+
+  //make 3x3 boardmap
+  if (boardMap.length < 3) {
+    for (let i = 0; i < 3; i++) {
+      boardMap.push([]);
+      for (let j = 0; j < 3; j++) {
+        boardMap[i][j] = " ";
+      }
+    }
+  }
+
+  const getBoardMap = () => {
+    return boardMap;
+  };
+
+  const putMark = function (player, coord) {
+    const [x, y] = coord;
+    const playerMark = player.getMark();
+
+    if (checkAvailableCell(x, y)) {
+      boardMap[x][y] = playerMark;
+      console.log("Success placing a mark!");
+      printBoardMap();
+      return 1;
+    } else {
+      console.log("It has already marked");
+      return 0;
+    }
+  };
+
+  const checkAvailableCell = function (x, y) {
+    return boardMap[x][y] == " ";
+  };
+
+  const printBoardMap = function () {
+    boardMap.forEach((col) => {
+      console.log(`|${col[0]} |${col[1]} |${col[2]} | `);
+    });
+  };
+
+  return { getBoardMap, putMark, printBoardMap };
+};
+
+const GameController = function () {
+  console.log("Game start!");
+
+  const playerX = Player("X");
+  const playerO = Player("O");
+
+  const players = [playerX, playerO];
+
+  let activePlayer = players[0];
+
+  const getActivePlayer = () => activePlayer;
+
+  const switchTurn = function () {
+    if (activePlayer == players[0]) {
+      activePlayer = players[1];
+    } else {
+      activePlayer = players[0];
+    }
+  };
+
+  const playRound = function (roundCount) {
+    console.log("Play the " + roundCount + " round");
+    const board = GameBoard();
+    let player = getActivePlayer();
+    let turnCount = 0;
+    let gameEnded = false;
+
+    board.printBoardMap();
+    console.log("Please choose coordinate to place a mark");
+
+    const playerAction = function (x, y) {
+      if (gameEnded) {
+        console.log("The game has already ended!");
+        return;
+      }
+      let actionStatus = board.putMark(player, [x, y]);
+      if (actionStatus == 0) {
+        console.log("Please put Mark on available Cell!");
+      } else {
+        turnCount++;
+        switchTurn();
+      }
+      checkGameStatus();
+      if (!gameEnded) {
+        player = getActivePlayer();
+        console.log(`It's now player${player.getName()} turn`);
+      } else {
+        console.log("The game Ended!");
+      }
+    };
+
+    const countWinLose = function (winningPlayer) {
+      if (winningPlayer === players[0]) {
+        players[0].win();
+        players[1].lose();
+        console.log(winningPlayer.getName() + "Wins!");
+      } else {
+        players[1].win();
+        players[0].lose();
+        console.log(winningPlayer.getName() + "Wins!");
+      }
+    };
+
+    const checkGameStatus = function () {
+      if (turnCount >= 5) {
+        const mark = player.getMark();
+        const boardMap = board.getBoardMap();
+
+        if (
+          (boardMap[0][0] === mark &&
+            boardMap[0][1] === mark &&
+            boardMap[0][2] === mark) ||
+          (boardMap[1][0] === mark &&
+            boardMap[1][1] === mark &&
+            boardMap[1][2] === mark) ||
+          (boardMap[2][0] === mark &&
+            boardMap[2][1] === mark &&
+            boardMap[2][2] === mark) ||
+          (boardMap[0][0] === mark &&
+            boardMap[1][0] === mark &&
+            boardMap[2][0] === mark) ||
+          (boardMap[0][1] === mark &&
+            boardMap[1][1] === mark &&
+            boardMap[2][1] === mark) ||
+          (boardMap[0][2] === mark &&
+            boardMap[1][1] === mark &&
+            boardMap[2][2] === mark) ||
+          (boardMap[0][0] === mark &&
+            boardMap[1][1] === mark &&
+            boardMap[2][2] === mark) ||
+          (boardMap[0][2] === mark && boardMap[1][1] === mark && boardMap[2][0] === mark)
+        ) {
+          countWinLose(player);
+          gameEnded = true;
+        }
+      } else if (turnCount == 9) {
+        gameEnded = true;
+      }
+    };
+
+    // const gameStart = function () {
+    //   while(!gameEnded) {
+
+    //   }
+    // }
+    return { playerAction };
+  };
+
+  return { playRound };
+};
+
+const game = GameController();
+const first = game.playRound(1);
+let action = first.playerAction;
