@@ -35,7 +35,7 @@ const GameBoard = function () {
     const playerMark = player.getMark();
 
     if (checkAvailableCell(x, y)) {
-      boardMap[x][y] = playerMark;
+      boardMap[y][x] = playerMark;
       console.log("Success placing a mark!");
       printBoardMap();
       return 1;
@@ -46,7 +46,7 @@ const GameBoard = function () {
   };
 
   const checkAvailableCell = function (x, y) {
-    return boardMap[x][y] == " ";
+    return boardMap[y][x] == " ";
   };
 
   const printBoardMap = function () {
@@ -67,6 +67,7 @@ const GameController = function () {
   const players = [playerX, playerO];
 
   let activePlayer = players[0];
+  let roundCount = 0;
 
   const getActivePlayer = () => activePlayer;
 
@@ -78,9 +79,10 @@ const GameController = function () {
     }
   };
 
-  const playRound = function (roundCount) {
+  const playRound = function () {
     console.log("Play the " + roundCount + " round");
-    const board = GameBoard();
+    roundCount++;
+    let board = GameBoard();
     let player = getActivePlayer();
     let turnCount = 0;
     let gameEnded = false;
@@ -103,7 +105,7 @@ const GameController = function () {
       checkGameStatus();
       if (!gameEnded) {
         player = getActivePlayer();
-        console.log(`It's now player${player.getName()} turn`);
+        console.log(`It's now ${player.getName()} turn`);
       } else {
         console.log("The game Ended!");
       }
@@ -114,15 +116,17 @@ const GameController = function () {
         players[0].win();
         players[1].lose();
         console.log(winningPlayer.getName() + "Wins!");
-      } else {
+      } else if (winningPlayer === players[1]) {
         players[1].win();
         players[0].lose();
         console.log(winningPlayer.getName() + "Wins!");
+      } else {
+        console.log("It's a tie!");
       }
     };
 
     const checkGameStatus = function () {
-      if (turnCount >= 5) {
+      if (turnCount >= 5 && turnCount <= 9) {
         const mark = player.getMark();
         const boardMap = board.getBoardMap();
 
@@ -148,22 +152,27 @@ const GameController = function () {
           (boardMap[0][0] === mark &&
             boardMap[1][1] === mark &&
             boardMap[2][2] === mark) ||
-          (boardMap[0][2] === mark && boardMap[1][1] === mark && boardMap[2][0] === mark)
+          (boardMap[0][2] === mark &&
+            boardMap[1][1] === mark &&
+            boardMap[2][0] === mark)
         ) {
           countWinLose(player);
           gameEnded = true;
         }
-      } else if (turnCount == 9) {
+      }
+      if (turnCount == 9) {
         gameEnded = true;
       }
     };
 
-    // const gameStart = function () {
-    //   while(!gameEnded) {
-
-    //   }
-    // }
-    return { playerAction };
+    const reset = function () {
+      board = GameBoard();
+      roundCount++;
+      console.log("Play the " + roundCount + " round");
+      activePlayer = players[0];
+      board.printBoardMap();
+    };
+    return { playerAction, reset };
   };
 
   return { playRound };
