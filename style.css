@@ -1,0 +1,81 @@
+* {
+  padding: 0;
+  margin: 0;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+:root {
+  font-size: 62.5%;
+}
+
+body {
+  font-size: 1.6rem;
+  font-family: "Roboto", "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande",
+    "Lucida Sans", Arial, sans-serif;
+}
+
+button {
+  margin: 1rem 0;
+  padding: 0.5em 2em;
+
+  background-color: aliceblue;
+  border: 1px solid rgb(116, 137, 156);
+  border-radius: 0.3em;
+}
+
+button:hover,
+button:focus {
+  background-color: rgba(240, 248, 255, 0.525);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+.container {
+  background-color: antiquewhite;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 0;
+}
+
+.stats {
+  margin: 2rem 0;
+}
+
+.stats ul {
+  display: grid;
+  grid-template-columns: 8rem 20rem 8rem;
+}
+
+ul li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.game-state {
+  width: 45rem;
+  height: 6ch;
+  padding-bottom: 0.5rem;
+  display: flex;
+  justify-content: end;
+  align-items: end;
+}
+
+.board-container {
+  display: grid;
+  grid-template-columns: repeat(3, 15rem);
+  grid-template-rows: repeat(3, 15rem);
+  grid-gap: 3px;
+}
+
+.cell {
+  background-color: aliceblue;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 8em;
+}
