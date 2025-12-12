@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,46 +8,52 @@
   <link rel="stylesheet" href="style.css">
   <script src="./main.js" defer></script>
 </head>
+
 <body>
   <div class="container">
     <h1 class="title">A Simple Tic Tac Toe!</h1>
-    <div class="game-buttons">
-      <button class="button game">Game Start</button>
-    </div>
-    <div class="stats">
-      <ul>
-        <li>
-          <h4>PlayerX</h4>
-          <p>Win: <span class="win-count player-x">4</span></p>
-        </li>
-        <li>
-          <h3>Round Count</h3>
-          <p>2</p>
-        </li>
-        <li>
-          <h4>PlayerO</h4>
-          <p>Win: <span class="win-count player-o">2</span></p>
-        </li>
-      </ul>
+    <div>
+      <button class="game-button">End Game</button>
     </div>
 
-    <div class="round-buttons">
-      <button class="button round">Play Round</button>
+    <div class="game-container">
+      <div class="stats">
+        <ul>
+          <li>
+            <h4>PlayerX</h4>
+            <p>Win: <span class="win-count player-x">0</span></p>
+          </li>
+          <li>
+            <h3>Round Count</h3>
+            <p class="round-count">0</p>
+          </li>
+          <li>
+            <h4>PlayerO</h4>
+            <p>Win: <span class="win-count player-o">0</span></p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="round-buttons">
+        <button class="round hidden">Reset</button>
+      </div>
+      <div class="game-state">
+        <p>It's player X turns</p>
+      </div>
+      <div class="board-container">
+        <div class="cell" data-loc="0,0"></div>
+        <div class="cell" data-loc="0,1"></div>
+        <div class="cell" data-loc="0,2"></div>
+        <div class="cell" data-loc="1,0"></div>
+        <div class="cell" data-loc="1,1"></div>
+        <div class="cell" data-loc="1,2"></div>
+        <div class="cell" data-loc="2,0"></div>
+        <div class="cell" data-loc="2,1"></div>
+        <div class="cell" data-loc="2,2"></div>
+      </div>
     </div>
-    <div class="game-state">
-      <p>It's player X turns</p>
-    </div>
-    <div class="board-container">
-      <div class="cell" data-loc="0,0">X</div>
-      <div class="cell" data-loc="0,1"></div>
-      <div class="cell" data-loc="0,2">O</div>
-      <div class="cell" data-loc="1,0"></div>
-      <div class="cell" data-loc="1,1"></div>
-      <div class="cell" data-loc="1,2">O</div>
-      <div class="cell" data-loc="2,0"></div>
-      <div class="cell" data-loc="2,1">X</div>
-      <div class="cell" data-loc="2,2"></div>
-    </div>
+
   </div>
 </body>
+
 </html>

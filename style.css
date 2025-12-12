@@ -24,8 +24,7 @@ button {
   border-radius: 0.3em;
 }
 
-button:hover,
-button:focus {
+button:hover{
   background-color: rgba(240, 248, 255, 0.525);
 }
 
@@ -40,6 +39,18 @@ button:active {
   align-items: center;
   padding: 3rem 0;
 }
+
+.game-container {
+  display: flex;  
+  flex-direction: column;
+  align-items: center;
+}
+
+.hidden {
+  display: none;
+}
+
+
 
 .stats {
   margin: 2rem 0;
