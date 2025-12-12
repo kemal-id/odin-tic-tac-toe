@@ -12,15 +12,15 @@ const Player = function (mark) {
 };
 
 const GameBoard = function () {
+  const d = 3;
   const boardMap = [];
 
   //make 3x3 boardmap
-  if (boardMap.length < 3) {
-    for (let i = 0; i < 3; i++) {
-      boardMap.push([]);
-      for (let j = 0; j < 3; j++) {
-        boardMap[i][j] = " ";
-      }
+
+  for (let i = 0; i < d; i++) {
+    boardMap.push([]);
+    for (let j = 0; j < d; j++) {
+      boardMap[i][j] = " ";
     }
   }
 
@@ -72,7 +72,6 @@ const GameController = function () {
 
   ps.publish("statsChanged", ["round", roundCount]);
 
-
   const switchTurn = function () {
     if (activePlayer == players[0]) {
       activePlayer = players[1];
@@ -98,54 +97,77 @@ const GameController = function () {
     );
   };
 
-  const checkRoundStatus = function ([x,y]) {
-    if(turnCount < 4) {
+  const checkRoundStatus = function ([x, y]) {
+    if (turnCount < 4) {
       return;
     }
 
-    let mark = activePlayer.getMark();
+    const boardMap = board.getBoardMap();
+    const d = 3; //boardgame dimension
+    const mark = activePlayer.getMark();
+    let playerWin = false;
+
     //look for horizontal position
-
-    if (turnCount > 3 && turnCount < 9) {
-      const mark = activePlayer.getMark();
-      const boardMap = board.getBoardMap();
-
-      if (
-        (boardMap[0][0] === mark &&
-          boardMap[0][1] === mark &&
-          boardMap[0][2] === mark) ||
-        (boardMap[1][0] === mark &&
-          boardMap[1][1] === mark &&
-          boardMap[1][2] === mark) ||
-        (boardMap[2][0] === mark &&
-          boardMap[2][1] === mark &&
-          boardMap[2][2] === mark) ||
-        (boardMap[0][0] === mark &&
-          boardMap[1][0] === mark &&
-          boardMap[2][0] === mark) ||
-        (boardMap[0][1] === mark &&
-          boardMap[1][1] === mark &&
-          boardMap[2][1] === mark) ||
-        (boardMap[0][2] === mark &&
-          boardMap[1][1] === mark &&
-          boardMap[2][2] === mark) ||
-        (boardMap[0][0] === mark &&
-          boardMap[1][1] === mark &&
-          boardMap[2][2] === mark) ||
-        (boardMap[0][2] === mark &&
-          boardMap[1][1] === mark &&
-          boardMap[2][0] === mark)
-      ) {
-        countWinLose(activePlayer);
-        roundEnded = true;
+    for (let i = 0; i < d; i++) {
+      if (boardMap[x][i] != mark) {
+        break;
+      }
+      if (i == d - 1) {
+        playerWin = true;
       }
     }
-    if (turnCount == 9) {
+
+    //look for vertical position
+    if (!playerWin) {
+      for (let i = 0; i < d; i++) {
+        if (boardMap[i][y] != mark) {
+          break;
+        }
+        if (i == d - 1) {
+          playerWin = true;
+        }
+      }
+    }
+
+    //look for diagonal position
+    if (!playerWin) {
+      if (x == y) {
+        for (let i = 0; i < d; i++) {
+          if (boardMap[i][i] != mark) {
+            break;
+          }
+          if (i == d - 1) {
+            playerWin = true;
+          }
+        }
+      }
+    }
+
+    //look for anti-diagonal position
+    if (!playerWin) {
+      if (x + y == d - 1) {
+        for (let i = 0; i < d; i++) {
+          if (boardMap[i][d - 1 - i] != mark) {
+            break;
+          }
+          if (i == d - 1) {
+            playerWin = true;
+          }
+        }
+      }
+    }
+
+    if (!playerWin && turnCount == 9) {
       roundEnded = true;
       countWinLose(undefined);
     }
 
-      ps.publish("resetBtn", roundEnded);
+    if (playerWin) {
+      roundEnded = true;
+      countWinLose(activePlayer);
+    }
+
+    ps.publish("resetBtn", roundEnded);
   };
 
   const useTurn = function (coord) {
@@ -162,7 +184,7 @@ const GameController = function () {
     } else {
       turnCount++;
       checkRoundStatus(coord);
-      if(!roundEnded) {
+      if (!roundEnded) {
         switchTurn();
       }
     }
@@ -259,7 +281,7 @@ const domHandler = function () {
   };
 
   const updateStats = function ([stat, data]) {
-    if(stat == "round") {
+    if (stat == "round") {
       roundCountDisplay.innerHTML = data;
     }
 
@@ -267,7 +289,7 @@ const domHandler = function () {
       XWinStat.innerHTML = data;
     }
 
-    if(stat == "O") {
+    if (stat == "O") {
       OWinStat.innerHTML = data;
     }
   };
@@ -277,17 +299,17 @@ const domHandler = function () {
   };
 
   const updateresetBtn = function (roundEnd) {
-    if(roundEnd) {
+    if (roundEnd) {
       resetBtn.classList.remove("hidden");
     }
-  }
+  };
 
   const resetBoardMapDisplay = function () {
     const cells = [...boardContainer.children];
-    cells.forEach(cell => {
+    cells.forEach((cell) => {
       cell.innerHTML = "";
-    })
-  }
+    });
+  };
 
   ps.subs("putMark", putMarkOnBoard);
   ps.subs("stateChanged", updateStateDisplay);
