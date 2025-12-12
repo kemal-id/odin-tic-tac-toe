@@ -5,10 +5,11 @@ const Player = function (mark) {
 
   const win = () => winCount++;
   const getWin = () => winCount;
+  const resetWin = () => (winCount = 0);
   const getName = () => name;
   const getMark = () => playerMark;
 
-  return { win, getWin, getName, getMark };
+  return { win, getWin, getName, getMark, resetWin };
 };
 
 const GameBoard = function () {
@@ -174,7 +175,7 @@ const GameController = function () {
     // checkRoundStatus();
 
     if (roundEnded) {
-      ps.publish("stateChanged", "The game has already ended!");
+      ps.publish("stateChanged", "The round has already ended!");
       return;
     }
 
@@ -210,14 +211,23 @@ const GameController = function () {
 
     ps.publish("resetBoardMap", true);
   };
+
+  const resetGame = function () {
+    console.log("Successfuly fired");
+
+    playerO.resetWin();
+    playerX.resetWin();
+
+    RoundReset();
+    ps.publish("statsChanged", ["reset", 0]);
+  };
   // roundCountDisplay.innerHTML = roundCount;
   // board.printBoardMap();
   // ps.publish("stateChanged", "Please choose coordinate to place a mark");
 
   ps.subs("useTurn", useTurn);
   ps.subs("resetRound", RoundReset);
-
-  return {};
+  ps.subs("gameStart", resetGame);
 };
 
 // const game = GameController();
@@ -235,21 +245,21 @@ const domHandler = function () {
   const XWinStat = document.querySelector(".player-x");
   const OWinStat = document.querySelector(".player-o");
 
-  const gameBtnHandler = function () {
+  const gameBtnHandler = function (e) {
     let start = "Game Start";
     let end = "End Game";
-    ps.subs("stateChanged", updateStateDisplay);
 
-    if (gameBtn.innerHTML === start) {
+    console.log(e.target);
+
+    if (gameBtn.innerHTML == start) {
       gameContainer.classList.remove("hidden");
       ps.publish("gameStart", true);
-    } else {
+    }
+    if (gameBtn.innerHTML == end) {
       gameContainer.classList.add("hidden");
-      ps.publish("gameStart", false);
     }
 
-    gameBtn.innerHTML = gameBtn.innerHTML === start ? end : start;
-    console.log(ps.getEvents());
+    e.target.innerHTML = e.target.innerHTML == end ? start : end;
   };
 
   const resetBtnHandler = function () {
@@ -271,11 +281,12 @@ const domHandler = function () {
   resetBtn.addEventListener("click", resetBtnHandler);
 
   const putMarkOnBoard = function (data) {
-    // const [player, [x,y]] = data;
-    const player = data[0];
-    const coord = data[1];
+    const [player, [x, y]] = data;
+    // const player = data[0];
+    // const coord = data[1];
     const location = document.querySelector(
-      `.cell[data-loc="${coord[0]},${coord[1]}"]`
+      // `.cell[data-loc="${coord[0]},${coord[1]}"]`
+      `.cell[data-loc="${x},${y}"]`
     );
     location.innerHTML = player.getMark();
   };
@@ -291,6 +302,12 @@ const domHandler = function () {
 
     if (stat == "O") {
       OWinStat.innerHTML = data;
+    }
+
+    if (stat == "reset") {
+      updateStats(["round", 1]);
+      updateStats(["X", 0]);
+      updateStats(["O", 0]);
     }
   };
 
@@ -316,8 +333,6 @@ const domHandler = function () {
   ps.subs("resetBtn", updateresetBtn);
   ps.subs("resetBoardMap", resetBoardMapDisplay);
   ps.subs("statsChanged", updateStats);
-
-  return {};
 };
 
 const PubSub = function () {
@@ -357,13 +372,19 @@ const PubSub = function () {
   };
 };
 
-const ticTacToe = function () {
-  let game = GameController();
-
-  // console.log(ps.getEvents());
-  // ps.subs("gameStart", startGame);
-};
+// const ticTacToe = function () {
+//   let game;
+//   const gameStatus = function (status) {
+//     if(status) {
+//       game = GameController();
+//     } else {
+//       game = null;
+//     }
+//   }
+//   ps.subs("gameStart", gameStatus);
+// };
 
 const ps = PubSub();
-const dom = domHandler();
-ticTacToe();
+domHandler();
+GameController();
+// ticTacToe();
