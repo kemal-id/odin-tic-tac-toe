@@ -13,14 +13,23 @@
   <div class="container">
     <h1 class="title">A Simple Tic Tac Toe!</h1>
     <div>
-      <button class="game-button">End Game</button>
+      <button class="game-button">Start Game</button>
     </div>
-
-    <div class="game-container">
+      <form action="" class="player-names">
+        <p>
+          <label for="playerx">Name for Player X</label>
+          <input type="text" name="playerX" id="playerx" pattern="^[^<][a-zA-Z.]+(?: [a-zA-Z.]+){0,3}$" value="Player X" required>
+        </p>
+        <p>
+          <label for="playero">Name for Player O</label>
+          <input type="text" name="playerO" id="playero" pattern="^[^<][a-zA-Z.]+(?: [a-zA-Z.]+){0,3}$" value="Player O" required>
+        </p>
+      </form>
+    <div class="game-container hidden">
       <div class="stats">
         <ul>
           <li>
-            <h4>PlayerX</h4>
+            <h4 class="x-name"></h4>
             <p>Win: <span class="win-count player-x">0</span></p>
           </li>
           <li>
@@ -28,7 +37,7 @@
             <p class="round-count">0</p>
           </li>
           <li>
-            <h4>PlayerO</h4>
+            <h4 class="o-name"></h4>
             <p>Win: <span class="win-count player-o">0</span></p>
           </li>
         </ul>

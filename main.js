@@ -1,6 +1,6 @@
-const Player = function (mark) {
-  const playerMark = mark;
-  const name = "player " + mark;
+const Player = function (pname, mark) {
+  let playerMark = mark;
+  let name = pname;
   let winCount = 0;
 
   const win = () => winCount++;
@@ -11,6 +11,45 @@ const Player = function (mark) {
 
   return { win, getWin, getName, getMark, resetWin };
 };
+
+const PubSub = function () {
+  const events = {};
+
+  //subscribing to an event
+  const subs = function (event, callBack) {
+    if (!events[event]) {
+      events[event] = [];
+    }
+    events[event].push(callBack);
+  };
+
+  //unsubscribe to an event
+  const unsubs = function (event, callBack) {
+    if (!events[event]) {
+      return;
+    }
+    events[event] = events[event].filter((fn) => fn != callBack);
+  };
+
+  //publish an event
+  const publish = function (event, data) {
+    if (!events[event]) {
+      return;
+    }
+    events[event].forEach((fn) => fn(data));
+  };
+
+  const getEvents = () => events;
+
+  return {
+    subs,
+    unsubs,
+    publish,
+    getEvents,
+  };
+};
+
+const ps = PubSub();
 
 const GameBoard = function () {
   const d = 3;
@@ -35,7 +74,7 @@ const GameBoard = function () {
     if (boardMap[x][y] == " ") {
       boardMap[x][y] = playerMark;
       ps.publish("putMark", [player, coord]);
-      printBoardMap();
+      // printBoardMap();
       return true;
     } else {
       console.log("It has already marked");
@@ -54,23 +93,34 @@ const GameBoard = function () {
   return { getBoardMap, putMark };
 };
 
-const GameController = function () {
+//Game Controller
+(function () {
   ps.publish("stateChanged", "Game Start!");
   // console.log("Game start!");
 
-  const playerX = Player("X");
-  const playerO = Player("O");
+  let playerX;
+  let playerO;
 
-  const players = [playerX, playerO];
+  const players = [];
 
   let activePlayer = players[0];
 
   let board = GameBoard();
   let roundEnded = false;
-  let roundCount = 1;
+  let roundCount = 0;
   let turnCount = 0;
 
   ps.publish("statsChanged", ["round", roundCount]);
+
+  const getPlayers = function (playerNames) {
+    playerX = Player(playerNames["playerX"], "X");
+    playerO = Player(playerNames["playerO"], "O");
+
+    players.push(playerX);
+    players.push(playerO);
+
+    ps.publish("nameChange", [playerX, playerO]);
+  };
 
   const switchTurn = function () {
     if (activePlayer == players[0]) {
@@ -89,12 +139,12 @@ const GameController = function () {
       ps.publish("statsChanged", [players[1].getMark(), players[1].getWin()]);
     }
 
-    ps.publish(
-      "stateChanged",
-      winningPlayer === undefined
-        ? "It's a tie!"
-        : `${winningPlayer.getName()} Wins!`
-    );
+    // ps.publish(
+    //   "stateChanged",
+    //   winningPlayer === undefined
+    //     ? "It's a tie!"
+    //     : `${winningPlayer.getName()} Wins!`
+    // );
   };
 
   const checkRoundStatus = function ([x, y]) {
@@ -160,11 +210,13 @@ const GameController = function () {
     if (!playerWin && turnCount == 9) {
       roundEnded = true;
       countWinLose(undefined);
+      ps.publish("stateChanged", "It's a tie!");
     }
 
     if (playerWin) {
       roundEnded = true;
       countWinLose(activePlayer);
+      ps.publish("stateChanged", `${activePlayer.getName()} Wins!`);
     }
 
     ps.publish("resetBtn", roundEnded);
@@ -201,7 +253,7 @@ const GameController = function () {
     ps.publish("statsChanged", ["round", roundCount]);
     // console.log("Play the " + roundCount + " round");
     activePlayer = players[0];
-    board.printBoardMap();
+    // board.printBoardMap();
 
     ps.publish("stateChanged", "New Round Begin!");
     ps.publish("resetBoardMap", true);
@@ -219,32 +271,73 @@ const GameController = function () {
   ps.subs("useTurn", useTurn);
   ps.subs("resetRound", RoundReset);
   ps.subs("gameStart", resetGame);
-};
+  ps.subs("changePlayers", getPlayers);
+})();
 
-const domHandler = function () {
+//DOM Handler
+(function () {
   const gameContainer = document.querySelector(".game-container");
   const boardContainer = document.querySelector(".board-container");
   const gameBtn = document.querySelector(".game-button");
+  const nameForm = document.querySelector(".player-names");
   const resetBtn = document.querySelector(".round");
   const gameState = document.querySelector(".game-state");
 
   const roundCountDisplay = document.querySelector(".round-count");
-  const XWinStat = document.querySelector(".player-x");
-  const OWinStat = document.querySelector(".player-o");
+  const xWinStat = document.querySelector(".player-x");
+  const oWinStat = document.querySelector(".player-o");
+  const xNameInput = document.getElementById("playerx");
+  const oNameInput = document.getElementById("playero");
+  const xName = document.querySelector(".x-name");
+  const oName = document.querySelector(".o-name");
 
-  const gameBtnHandler = function (e) {
-    let start = "Game Start";
-    let end = "End Game";
+  let start = "Start Game";
+  let end = "End Game";
 
+  const gameBtnHandler = function () {
     if (gameBtn.innerHTML == start) {
-      gameContainer.classList.remove("hidden");
-      ps.publish("gameStart", true);
+      nameForm.requestSubmit();
     }
+
     if (gameBtn.innerHTML == end) {
       gameContainer.classList.add("hidden");
+
+      xNameInput.setAttribute("aria-disabled", "false");
+      oNameInput.setAttribute("aria-disabled", "false");
+      nameForm.classList.remove("hidden");
     }
 
-    e.target.innerHTML = e.target.innerHTML == end ? start : end;
+    gameBtn.innerHTML = gameBtn.innerHTML == end ? start : end;
+  };
+
+  const startGame = function () {
+    gameContainer.classList.remove("hidden");
+
+    xNameInput.setAttribute("aria-disabled", "true");
+    oNameInput.setAttribute("aria-disabled", "true");
+    nameForm.classList.add("hidden");
+    ps.publish("gameStart", true);
+  };
+
+  const nameFormHandler = function (e) {
+    e.preventDefault();
+    const formData = new FormData(nameForm);
+    const nameData = {};
+    for (const entry of formData) {
+      nameData[entry[0]] = entry[1];
+    }
+
+    ps.publish("changePlayers", nameData);
+  };
+
+  const changeNameDisplay = function ([playerX, playerO]) {
+    const playerXName = playerX.getName();
+    const playerOName = playerO.getName();
+
+    xName.innerHTML = playerXName;
+    oName.innerHTML = playerOName;
+
+    ps.publish("nameChanged", true);
   };
 
   const resetBtnHandler = function () {
@@ -255,9 +348,7 @@ const domHandler = function () {
     let data = e.target.dataset.loc.split(",").map(Number);
 
     if (data != undefined) {
-      console.log(data);
       ps.publish("useTurn", data);
-      // console.log(ps.getEvents());
     }
   };
 
@@ -273,11 +364,11 @@ const domHandler = function () {
     }
 
     if (stat == "X") {
-      XWinStat.innerHTML = data;
+      xWinStat.innerHTML = data;
     }
 
     if (stat == "O") {
-      OWinStat.innerHTML = data;
+      oWinStat.innerHTML = data;
     }
 
     if (stat == "reset") {
@@ -306,6 +397,7 @@ const domHandler = function () {
 
   boardContainer.addEventListener("click", boardContainerHandler);
   gameBtn.addEventListener("click", gameBtnHandler);
+  nameForm.addEventListener("submit", nameFormHandler);
   resetBtn.addEventListener("click", resetBtnHandler);
 
   ps.subs("putMark", putMarkOnBoard);
@@ -313,45 +405,9 @@ const domHandler = function () {
   ps.subs("resetBtn", updateresetBtn);
   ps.subs("resetBoardMap", resetBoardMapDisplay);
   ps.subs("statsChanged", updateStats);
-};
+  ps.subs("nameChange", changeNameDisplay);
+  ps.subs("nameChanged", startGame);
+})();
 
-const PubSub = function () {
-  const events = {};
-
-  //subscribing to an event
-  const subs = function (event, callBack) {
-    if (!events[event]) {
-      events[event] = [];
-    }
-    events[event].push(callBack);
-  };
-
-  //unsubscribe to an event
-  const unsubs = function (event, callBack) {
-    if (!events[event]) {
-      return;
-    }
-    events[event] = events[event].filter((fn) => fn != callBack);
-  };
-
-  //publish an event
-  const publish = function (event, data) {
-    if (!events[event]) {
-      return;
-    }
-    events[event].forEach((fn) => fn(data));
-  };
-
-  const getEvents = () => events;
-
-  return {
-    subs,
-    unsubs,
-    publish,
-    getEvents,
-  };
-};
-
-const ps = PubSub();
-domHandler();
-GameController();
+// domHandler();
+// GameController();
