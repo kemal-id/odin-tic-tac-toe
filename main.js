@@ -17,7 +17,6 @@ const GameBoard = function () {
   const boardMap = [];
 
   //make 3x3 boardmap
-
   for (let i = 0; i < d; i++) {
     boardMap.push([]);
     for (let j = 0; j < d; j++) {
@@ -35,7 +34,6 @@ const GameBoard = function () {
 
     if (boardMap[x][y] == " ") {
       boardMap[x][y] = playerMark;
-      // console.log("Success placing a mark!");
       ps.publish("putMark", [player, coord]);
       printBoardMap();
       return true;
@@ -46,13 +44,14 @@ const GameBoard = function () {
     }
   };
 
-  const printBoardMap = function () {
-    boardMap.forEach((col) => {
-      console.log(`|${col[0]} |${col[1]} |${col[2]} | `);
-    });
-  };
+  //I'll just comment out things in the console.
+  // const printBoardMap = function () {
+  //   boardMap.forEach((col) => {
+  //     console.log(`|${col[0]} |${col[1]} |${col[2]} | `);
+  //   });
+  // };
 
-  return { getBoardMap, putMark, printBoardMap };
+  return { getBoardMap, putMark };
 };
 
 const GameController = function () {
@@ -172,8 +171,6 @@ const GameController = function () {
   };
 
   const useTurn = function (coord) {
-    // checkRoundStatus();
-
     if (roundEnded) {
       ps.publish("stateChanged", "The round has already ended!");
       return;
@@ -192,9 +189,6 @@ const GameController = function () {
 
     if (!roundEnded) {
       ps.publish("stateChanged", `It's now ${activePlayer.getName()} turn`);
-    } else {
-      // ps.publish("stateChanged", "The game Ended!");
-      // console.log("The game Ended!");
     }
   };
 
@@ -205,34 +199,27 @@ const GameController = function () {
     turnCount = 0;
 
     ps.publish("statsChanged", ["round", roundCount]);
-    console.log("Play the " + roundCount + " round");
+    // console.log("Play the " + roundCount + " round");
     activePlayer = players[0];
     board.printBoardMap();
 
+    ps.publish("stateChanged", "New Round Begin!");
     ps.publish("resetBoardMap", true);
   };
 
   const resetGame = function () {
-    console.log("Successfuly fired");
-
     playerO.resetWin();
     playerX.resetWin();
 
     RoundReset();
+    ps.publish("stateChanged", "It's a new game!");
     ps.publish("statsChanged", ["reset", 0]);
   };
-  // roundCountDisplay.innerHTML = roundCount;
-  // board.printBoardMap();
-  // ps.publish("stateChanged", "Please choose coordinate to place a mark");
 
   ps.subs("useTurn", useTurn);
   ps.subs("resetRound", RoundReset);
   ps.subs("gameStart", resetGame);
 };
-
-// const game = GameController();
-// const first = game.playRound(1);
-// let action = first.playerAction;
 
 const domHandler = function () {
   const gameContainer = document.querySelector(".game-container");
@@ -248,8 +235,6 @@ const domHandler = function () {
   const gameBtnHandler = function (e) {
     let start = "Game Start";
     let end = "End Game";
-
-    console.log(e.target);
 
     if (gameBtn.innerHTML == start) {
       gameContainer.classList.remove("hidden");
@@ -276,18 +261,9 @@ const domHandler = function () {
     }
   };
 
-  boardContainer.addEventListener("click", boardContainerHandler);
-  gameBtn.addEventListener("click", gameBtnHandler);
-  resetBtn.addEventListener("click", resetBtnHandler);
-
   const putMarkOnBoard = function (data) {
     const [player, [x, y]] = data;
-    // const player = data[0];
-    // const coord = data[1];
-    const location = document.querySelector(
-      // `.cell[data-loc="${coord[0]},${coord[1]}"]`
-      `.cell[data-loc="${x},${y}"]`
-    );
+    const location = document.querySelector(`.cell[data-loc="${x},${y}"]`);
     location.innerHTML = player.getMark();
   };
 
@@ -327,6 +303,10 @@ const domHandler = function () {
       cell.innerHTML = "";
     });
   };
+
+  boardContainer.addEventListener("click", boardContainerHandler);
+  gameBtn.addEventListener("click", gameBtnHandler);
+  resetBtn.addEventListener("click", resetBtnHandler);
 
   ps.subs("putMark", putMarkOnBoard);
   ps.subs("stateChanged", updateStateDisplay);
@@ -372,19 +352,6 @@ const PubSub = function () {
   };
 };
 
-// const ticTacToe = function () {
-//   let game;
-//   const gameStatus = function (status) {
-//     if(status) {
-//       game = GameController();
-//     } else {
-//       game = null;
-//     }
-//   }
-//   ps.subs("gameStart", gameStatus);
-// };
-
 const ps = PubSub();
 domHandler();
 GameController();
-// ticTacToe();
